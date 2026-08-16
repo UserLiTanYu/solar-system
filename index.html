@@ -678,6 +678,7 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
   });
 
   // 可点击对象
+  var clickable = [];
   clickable.push({ mesh: sunMesh, key: 'sun' });
   Object.keys(planets).forEach(function (key) {
     clickable.push({ mesh: planets[key].mesh, key: key });
@@ -718,7 +719,6 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
   var focusAnim = null;
   var raycaster = new THREE.Raycaster();
   var mouse = new THREE.Vector2();
-  var clickable = [];
   var downX = 0, downY = 0;
 
   function applyCamera() {
