@@ -120,6 +120,50 @@
     letter-spacing: 2px;
     z-index: 20;
   }
+  #helpOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 4, 10, .88);
+    z-index: 30;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+  }
+  #helpOverlay.show { display: flex; }
+  #helpOverlay h2 { color: #ffd9a0; margin: 0 0 12px; letter-spacing: 4px; }
+  #helpOverlay .help-grid {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 6px 18px;
+    text-align: left;
+    font-size: 13px;
+    color: #b8cdf5;
+  }
+  #helpOverlay .help-grid kbd {
+    display: inline-block;
+    min-width: 20px;
+    text-align: center;
+    padding: 1px 6px;
+    border: 1px solid rgba(150,190,255,.35);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: rgba(20,32,58,.9);
+    color: #ffd9a0;
+    font-size: 11px;
+    font-family: Consolas, monospace;
+  }
+  #helpOverlay button {
+    margin-top: 18px;
+    padding: 8px 28px;
+    background: rgba(30,60,120,.85);
+    color: #fff;
+    border: 1px solid #7fb0ff;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+  }
 </style>
 </head>
 <body>
@@ -127,11 +171,12 @@
 <div id="hud">
   <h1>SOLAR SYSTEM</h1>
   <div class="sub">3D 太阳系 · 真实纹理 · 科学真实感增强</div>
-  <div class="row"><kbd>左键拖拽</kbd>旋转 · <kbd>滚轮</kbd>缩放</div>
+  <div class="row"><kbd>左键点击</kbd>聚焦星球 · <kbd>拖拽</kbd>旋转 · <kbd>滚轮</kbd>缩放</div>
   <div class="row"><kbd>0</kbd>-<kbd>8</kbd> 聚焦天体</div>
   <div class="row"><kbd>M</kbd> 演示/真实模式</div>
   <div class="row"><kbd>[</kbd><kbd>]</kbd> 调整时间倍率</div>
-  <div class="row"><kbd>A</kbd> 大气效果开关</div>
+  <div class="row"><kbd>A</kbd> 大气 · <kbd>O</kbd> 轨道线</div>
+  <div class="row"><kbd>F</kbd> 全屏 · <kbd>H</kbd> 帮助</div>
   <div class="row"><kbd>R</kbd> 重置 · <kbd>Space</kbd> 暂停</div>
 </div>
 <div id="tools">
@@ -139,6 +184,9 @@
   <button id="timeDown">时间 -</button>
   <button id="timeUp">时间 +</button>
   <button id="atmoBtn">大气：关</button>
+  <button id="orbitBtn" class="active">轨道线：开</button>
+  <button id="fullscreenBtn">全屏</button>
+  <button id="helpBtn">帮助</button>
 </div>
 <div id="focus">
   <button data-target="sun" class="active">0 太阳</button>
@@ -154,6 +202,24 @@
 <div id="info">
   <h3 id="infoName">太阳</h3>
   <div class="kv" id="infoBody">太阳系中心恒星</div>
+</div>
+<div id="helpOverlay">
+  <h2>操作帮助</h2>
+  <div class="help-grid">
+    <span><kbd>鼠标点击</kbd></span><span>聚焦点击的星球/太阳</span>
+    <span><kbd>左键拖拽</kbd></span><span>旋转视角</span>
+    <span><kbd>滚轮</kbd></span><span>拉近 / 拉远</span>
+    <span><kbd>0</kbd>-<kbd>8</kbd></span><span>聚焦太阳 / 八大行星</span>
+    <span><kbd>M</kbd></span><span>切换演示 / 真实模式</span>
+    <span><kbd>[</kbd> <kbd>]</kbd></span><span>降低 / 提高时间倍率</span>
+    <span><kbd>A</kbd></span><span>大气效果开关</span>
+    <span><kbd>O</kbd></span><span>轨道线开关</span>
+    <span><kbd>F</kbd></span><span>全屏切换</span>
+    <span><kbd>H</kbd></span><span>打开 / 关闭帮助</span>
+    <span><kbd>R</kbd></span><span>重置当前视角</span>
+    <span><kbd>Space</kbd></span><span>暂停 / 继续</span>
+  </div>
+  <button id="closeHelp">关闭</button>
 </div>
 <div id="loading">正在生成太阳系…</div>
 
@@ -581,6 +647,42 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
     };
   });
 
+  // ---------- 名称标签 ----------
+  function makeLabel(text) {
+    var canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 64;
+    var ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, 256, 64);
+    ctx.font = 'bold 34px "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(0, 0, 256, 64);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(text, 128, 34);
+    var tex = new THREE.CanvasTexture(canvas);
+    var mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false, transparent: true });
+    var sprite = new THREE.Sprite(mat);
+    sprite.scale.set(2.4, 0.6, 1);
+    return sprite;
+  }
+  var sunLabel = makeLabel('太阳');
+  sunLabel.position.set(0, 4.5, 0);
+  scene.add(sunLabel);
+  Object.keys(planets).forEach(function (key) {
+    var p = planets[key];
+    var label = makeLabel(p.def.name);
+    label.position.y = p.def.radius + 0.7;
+    p.group.add(label);
+  });
+
+  // 可点击对象
+  clickable.push({ mesh: sunMesh, key: 'sun' });
+  Object.keys(planets).forEach(function (key) {
+    clickable.push({ mesh: planets[key].mesh, key: key });
+  });
+
   // ---------- 小行星带 ----------
   var ASTEROID_COUNT = 2600;
   var astGeo = new THREE.SphereGeometry(0.07, 12, 8);
@@ -611,6 +713,13 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
   var mode = 'demo';        // demo / real
   var timeScale = 1;        // 真实模式下：每秒钟模拟多少天
   var atmoVisible = false;
+  var orbitVisible = true;
+  var helpVisible = false;
+  var focusAnim = null;
+  var raycaster = new THREE.Raycaster();
+  var mouse = new THREE.Vector2();
+  var clickable = [];
+  var downX = 0, downY = 0;
 
   function applyCamera() {
     var pos = new THREE.Vector3().setFromSpherical(spherical).add(target);
@@ -621,16 +730,20 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
 
   function setFocus(key) {
     focusKey = key;
+    var toTarget, toRadius, toPhi;
+
     if (key === 'sun') {
-      target.set(0, 0, 0);
-      spherical.set(20, 1.15, spherical.theta);
+      toTarget = new THREE.Vector3(0, 0, 0);
+      toRadius = 20;
+      toPhi = 1.15;
       document.getElementById('infoName').textContent = '太阳';
       document.getElementById('infoBody').innerHTML = '太阳系中心恒星<br>半径：696,340 km<br>表面温度：约 5,500°C';
     } else {
       var p = planets[key];
       if (!p) return;
-      target.copy(p.group.position);
-      spherical.set(p.def.radius * 7, 1.2, spherical.theta);
+      toTarget = p.group.position.clone();
+      toRadius = p.def.radius * 7;
+      toPhi = 1.2;
       var d = p.def;
       document.getElementById('infoName').textContent = d.name;
       document.getElementById('infoBody').innerHTML =
@@ -643,7 +756,22 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
         '温度：' + d.temp + '<br>' +
         '已知卫星：' + d.moonsKnown + ' 颗';
     }
-    applyCamera();
+
+    // 平滑镜头过渡
+    focusAnim = {
+      active: true,
+      t: 0,
+      duration: 0.8,
+      fromTarget: target.clone(),
+      toTarget: toTarget,
+      fromRadius: spherical.radius,
+      toRadius: toRadius,
+      fromPhi: spherical.phi,
+      toPhi: toPhi,
+      fromTheta: spherical.theta,
+      toTheta: spherical.theta
+    };
+
     var btns = document.querySelectorAll('#focus button');
     for (var i = 0; i < btns.length; i++) {
       btns[i].classList.toggle('active', btns[i].getAttribute('data-target') === key);
@@ -652,7 +780,10 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
 
   // ---------- 控制 ----------
   renderer.domElement.addEventListener('mousedown', function (e) {
-    isDragging = true; autoRotate = false; lastX = e.clientX; lastY = e.clientY;
+    isDragging = true; autoRotate = false;
+    lastX = e.clientX; lastY = e.clientY;
+    downX = e.clientX; downY = e.clientY;
+    focusAnim = null;
   });
   window.addEventListener('mouseup', function () { isDragging = false; });
   window.addEventListener('mousemove', function (e) {
@@ -666,10 +797,31 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
   });
   renderer.domElement.addEventListener('wheel', function (e) {
     e.preventDefault();
+    focusAnim = null;
     spherical.radius *= Math.exp(e.deltaY * 0.001);
     spherical.radius = Math.max(2, Math.min(200, spherical.radius));
     applyCamera();
   }, { passive: false });
+
+  // 点击星球聚焦
+  renderer.domElement.addEventListener('click', function (e) {
+    if (Math.abs(e.clientX - downX) > 5 || Math.abs(e.clientY - downY) > 5) return;
+    var rect = renderer.domElement.getBoundingClientRect();
+    mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(mouse, camera);
+    var meshes = clickable.map(function (c) { return c.mesh; });
+    var hits = raycaster.intersectObjects(meshes, false);
+    if (hits.length) {
+      var hitObj = hits[0].object;
+      for (var i = 0; i < clickable.length; i++) {
+        if (clickable[i].mesh === hitObj) {
+          setFocus(clickable[i].key);
+          break;
+        }
+      }
+    }
+  });
 
   function toggleMode() {
     mode = mode === 'demo' ? 'real' : 'demo';
@@ -687,17 +839,41 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
     for (var i = 0; i < atmoMeshes.length; i++) atmoMeshes[i].visible = atmoVisible;
     document.getElementById('atmoBtn').textContent = '大气：' + (atmoVisible ? '开' : '关');
   }
+  function toggleOrbit() {
+    orbitVisible = !orbitVisible;
+    for (var i = 0; i < orbitGroups.length; i++) orbitGroups[i].visible = orbitVisible;
+    document.getElementById('orbitBtn').textContent = '轨道线：' + (orbitVisible ? '开' : '关');
+    document.getElementById('orbitBtn').classList.toggle('active', orbitVisible);
+  }
+  function toggleFullscreen() {
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else {
+      document.documentElement.requestFullscreen();
+    }
+  }
+  function toggleHelp() {
+    helpVisible = !helpVisible;
+    document.getElementById('helpOverlay').classList.toggle('show', helpVisible);
+  }
 
   document.getElementById('modeBtn').addEventListener('click', toggleMode);
   document.getElementById('timeDown').addEventListener('click', function () { changeTimeScale(0.5); updateTimeButtons(); });
   document.getElementById('timeUp').addEventListener('click', function () { changeTimeScale(2); updateTimeButtons(); });
   document.getElementById('atmoBtn').addEventListener('click', toggleAtmo);
+  document.getElementById('orbitBtn').addEventListener('click', toggleOrbit);
+  document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscreen);
+  document.getElementById('helpBtn').addEventListener('click', toggleHelp);
+  document.getElementById('closeHelp').addEventListener('click', toggleHelp);
 
   window.addEventListener('keydown', function (e) {
     if (e.code === 'KeyR') { setFocus(focusKey); }
     else if (e.code === 'Space') { e.preventDefault(); paused = !paused; }
     else if (e.code === 'KeyM') { toggleMode(); }
     else if (e.code === 'KeyA') { toggleAtmo(); }
+    else if (e.code === 'KeyO') { toggleOrbit(); }
+    else if (e.code === 'KeyF') { toggleFullscreen(); }
+    else if (e.code === 'KeyH') { toggleHelp(); }
     else if (e.code === 'BracketLeft') { changeTimeScale(0.5); updateTimeButtons(); }
     else if (e.code === 'BracketRight') { changeTimeScale(2); updateTimeButtons(); }
     else if (e.code === 'Digit0') { setFocus('sun'); }
@@ -734,9 +910,22 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
     var dt = Math.min(clock.getDelta(), 0.05);
     if (!paused) elapsed += dt;
 
-    if (!isDragging && autoRotate && !paused) {
-      spherical.theta += dt * 0.03;
-      applyCamera();
+    if (!paused) {
+      // 平滑镜头过渡
+      if (focusAnim && focusAnim.active) {
+        focusAnim.t += dt / focusAnim.duration;
+        var k = Math.min(1, focusAnim.t);
+        var ease = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        spherical.radius = focusAnim.fromRadius + (focusAnim.toRadius - focusAnim.fromRadius) * ease;
+        spherical.phi = focusAnim.fromPhi + (focusAnim.toPhi - focusAnim.fromPhi) * ease;
+        spherical.theta = focusAnim.fromTheta + (focusAnim.toTheta - focusAnim.fromTheta) * ease;
+        target.lerpVectors(focusAnim.fromTarget, focusAnim.toTarget, ease);
+        applyCamera();
+        if (k >= 1) focusAnim.active = false;
+      } else if (!isDragging && autoRotate) {
+        spherical.theta += dt * 0.03;
+        applyCamera();
+      }
     }
 
     if (!paused) {
@@ -799,8 +988,8 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
       }
       asteroids.instanceMatrix.needsUpdate = true;
 
-      // 聚焦行星时相机跟随公转
-      if (focusKey !== 'sun' && planets[focusKey]) {
+      // 聚焦行星时相机跟随公转（镜头过渡期间不抢镜头）
+      if (focusKey !== 'sun' && planets[focusKey] && (!focusAnim || !focusAnim.active)) {
         target.copy(planets[focusKey].group.position);
         applyCamera();
       }
