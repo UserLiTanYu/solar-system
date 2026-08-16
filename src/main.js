@@ -154,14 +154,14 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
   }
 
   // 视觉增强贴图
-  var bumpTexFor = { mercury: 'textures/2k_mercury.jpg', earth: 'textures/earth_normal_2048.jpg', mars: 'textures/2k_mars.jpg' };
-  var nightTexUri = 'textures/earth_lights_2048.png';
-  var moonBumpUri = 'textures/moon_1024.jpg';
+  var bumpTexFor = { mercury: 'https://cdn.jsdelivr.net/gh/UserLiTanYu/solar-system@gh-pages/textures/2k_mercury.jpg', earth: 'https://cdn.jsdelivr.net/gh/UserLiTanYu/solar-system@gh-pages/textures/earth_normal_2048.jpg', mars: 'https://cdn.jsdelivr.net/gh/UserLiTanYu/solar-system@gh-pages/textures/2k_mars.jpg' };
+  var nightTexUri = 'https://cdn.jsdelivr.net/gh/UserLiTanYu/solar-system@gh-pages/textures/earth_lights_2048.png';
+  var moonBumpUri = 'https://cdn.jsdelivr.net/gh/UserLiTanYu/solar-system@gh-pages/textures/moon_1024.jpg';
 
   // ---------- 太阳 ----------
   var sunMesh = new THREE.Mesh(
     new THREE.SphereGeometry(3, 64, 48),
-    new THREE.MeshBasicMaterial({ map: loadTex('textures/2k_sun.jpg') })
+    new THREE.MeshBasicMaterial({ map: loadTex('https://cdn.jsdelivr.net/gh/UserLiTanYu/solar-system@gh-pages/textures/2k_sun.jpg') })
   );
   scene.add(sunMesh);
 
@@ -395,7 +395,7 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
     // 地球云层
     if (def.key === 'earth') {
       var cloudMat = new THREE.MeshBasicMaterial({
-        map: loadTex('textures/fair_clouds_4k.png', true),
+        map: loadTex('https://cdn.jsdelivr.net/gh/UserLiTanYu/solar-system@gh-pages/textures/fair_clouds_4k.png', true),
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending
@@ -450,7 +450,7 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
 
     // 土星环
     if (def.ring) {
-      var ringTex = loadTex('textures/2k_saturn_ring_alpha.png', true);
+      var ringTex = loadTex('https://cdn.jsdelivr.net/gh/UserLiTanYu/solar-system@gh-pages/textures/2k_saturn_ring_alpha.png', true);
       var ringMat = new THREE.MeshBasicMaterial({
         map: ringTex,
         alphaMap: ringTex,
