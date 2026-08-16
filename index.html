@@ -516,7 +516,7 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
       pts.push(new THREE.Vector3(x, y, z));
     }
     var geo = new THREE.BufferGeometry().setFromPoints(pts);
-    return new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x335588, transparent: true, opacity: 0.25 }));
+    return new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x66aaff, transparent: true, opacity: 0.7 }));
   }
 
   function solveKepler(M, e) {
