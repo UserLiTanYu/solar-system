@@ -647,36 +647,6 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
     };
   });
 
-  // ---------- 名称标签 ----------
-  function makeLabel(text) {
-    var canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 64;
-    var ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, 256, 64);
-    ctx.font = 'bold 34px "Microsoft YaHei", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(0,0,0,0.55)';
-    ctx.fillRect(0, 0, 256, 64);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(text, 128, 34);
-    var tex = new THREE.CanvasTexture(canvas);
-    var mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false, transparent: true });
-    var sprite = new THREE.Sprite(mat);
-    sprite.scale.set(2.4, 0.6, 1);
-    return sprite;
-  }
-  var sunLabel = makeLabel('太阳');
-  sunLabel.position.set(0, 4.5, 0);
-  scene.add(sunLabel);
-  Object.keys(planets).forEach(function (key) {
-    var p = planets[key];
-    var label = makeLabel(p.def.name);
-    label.position.y = p.def.radius + 0.7;
-    p.group.add(label);
-  });
-
   // 可点击对象
   var clickable = [];
   clickable.push({ mesh: sunMesh, key: 'sun' });
