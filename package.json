@@ -1,0 +1,11 @@
+{
+  "name": "solar-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "3D 太阳系 - 纯前端 Three.js 演示",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node test/smoke.test.js",
+    "serve": "node -e \"const http=require('http'),fs=require('fs'),path=require('path');const root=__dirname;http.createServer((q,s)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';let f=path.join(root,p);fs.readFile(f,(e,d)=>{if(e){s.writeHead(404);s.end('Not found');return;}let t=q.url.endsWith('.js')?'application/javascript':q.url.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream';s.writeHead(200,{'Content-Type':t});s.end(d);});}).listen(8095,()=>console.log('http://127.0.0.1:8095'));\""
+  }
+}

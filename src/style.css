@@ -1,0 +1,171 @@
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #000;
+    font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    color: #dce6ff;
+  }
+  #app { position: fixed; inset: 0; }
+  canvas { display: block; }
+  #hud {
+    position: fixed;
+    left: 14px;
+    top: 14px;
+    pointer-events: none;
+    z-index: 10;
+    background: rgba(6, 10, 22, .7);
+    border: 1px solid rgba(120, 170, 255, .22);
+    border-radius: 10px;
+    padding: 10px 14px;
+    backdrop-filter: blur(6px);
+    line-height: 1.5;
+    font-size: 12px;
+    max-width: 260px;
+  }
+  #hud h1 { margin: 0 0 2px; font-size: 18px; letter-spacing: 3px; color: #ffd9a0; }
+  #hud .sub { color: #8fa8d8; font-size: 11px; margin-bottom: 6px; }
+  #hud .row { color: #a8c0ee; }
+  #hud kbd {
+    display: inline-block;
+    min-width: 18px;
+    text-align: center;
+    padding: 0 5px;
+    margin-right: 3px;
+    border: 1px solid rgba(150,190,255,.35);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: rgba(20,32,58,.9);
+    color: #ffd9a0;
+    font-size: 10px;
+    font-family: Consolas, monospace;
+  }
+  #focus {
+    position: fixed;
+    left: 14px;
+    bottom: 14px;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: 72vw;
+  }
+  #focus button, #tools button {
+    pointer-events: auto;
+    background: rgba(10,18,38,.82);
+    border: 1px solid rgba(120,170,255,.35);
+    color: #cfe0ff;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  #focus button:hover, #tools button:hover { background: rgba(30,60,120,.85); }
+  #focus button.active {
+    background: rgba(255,170,70,.25);
+    border-color: #ffb347;
+    color: #ffe2b0;
+  }
+  #tools {
+    position: fixed;
+    right: 14px;
+    top: 14px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-end;
+  }
+  #tools button.active {
+    background: rgba(80,200,120,.25);
+    border-color: #6fe0a0;
+    color: #b8ffd8;
+  }
+  #info {
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    z-index: 10;
+    background: rgba(6,10,22,.75);
+    border: 1px solid rgba(120,170,255,.25);
+    border-radius: 10px;
+    padding: 10px 14px;
+    backdrop-filter: blur(6px);
+    font-size: 12px;
+    line-height: 1.6;
+    min-width: 220px;
+    max-width: 300px;
+    pointer-events: none;
+  }
+  #info h3 { margin: 0 0 4px; color: #ffd9a0; font-size: 15px; }
+  #info .kv { color: #a8c0ee; }
+  #info .kv b { color: #eaf2ff; font-weight: 600; }
+  #loading {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    color: #9ab6ee;
+    font-size: 16px;
+    letter-spacing: 2px;
+    z-index: 20;
+  }
+  #helpOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 4, 10, .88);
+    z-index: 30;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+  }
+  #helpOverlay.show { display: flex; }
+  #helpOverlay h2 { color: #ffd9a0; margin: 0 0 12px; letter-spacing: 4px; }
+  #helpOverlay .help-grid {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 6px 18px;
+    text-align: left;
+    font-size: 13px;
+    color: #b8cdf5;
+  }
+  #helpOverlay .help-grid kbd {
+    display: inline-block;
+    min-width: 20px;
+    text-align: center;
+    padding: 1px 6px;
+    border: 1px solid rgba(150,190,255,.35);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: rgba(20,32,58,.9);
+    color: #ffd9a0;
+    font-size: 11px;
+    font-family: Consolas, monospace;
+  }
+  #helpOverlay button {
+    margin-top: 18px;
+    padding: 8px 28px;
+    background: rgba(30,60,120,.85);
+    color: #fff;
+    border: 1px solid #7fb0ff;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  /* 移动端适配 */
+  @media (max-width: 768px) {
+    #hud { font-size: 11px; max-width: 200px; padding: 8px 10px; }
+    #hud h1 { font-size: 15px; }
+    #focus { left: 8px; bottom: 8px; gap: 4px; max-width: 85vw; }
+    #focus button, #tools button { padding: 8px 12px; font-size: 13px; min-height: 36px; }
+    #tools { right: 8px; top: 8px; gap: 4px; }
+    #info { right: 8px; bottom: 70px; font-size: 11px; min-width: 170px; max-width: 220px; }
+    #helpOverlay .help-grid { font-size: 12px; }
+  }
