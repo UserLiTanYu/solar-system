@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D 太阳系 · 科学真实感优化</title>
+<style>{{STYLE}}</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="hud">
+  <h1>SOLAR SYSTEM</h1>
+  <div class="sub">3D 太阳系 · 真实纹理 · 科学真实感增强</div>
+  <div class="row"><kbd>左键点击</kbd>聚焦星球 · <kbd>拖拽</kbd>旋转 · <kbd>滚轮</kbd>缩放</div>
+  <div class="row"><kbd>0</kbd>-<kbd>8</kbd> 聚焦天体</div>
+  <div class="row"><kbd>M</kbd> 演示/真实模式</div>
+  <div class="row"><kbd>[</kbd><kbd>]</kbd> 调整时间倍率</div>
+  <div class="row"><kbd>A</kbd> 大气 · <kbd>O</kbd> 轨道线 · <kbd>B</kbd> 小行星带</div>
+  <div class="row"><kbd>F</kbd> 全屏 · <kbd>H</kbd> 帮助</div>
+  <div class="row"><kbd>R</kbd> 重置 · <kbd>Space</kbd> 暂停</div>
+</div>
+<div id="tools">
+  <button id="modeBtn">模式：演示</button>
+  <button id="timeDown">时间 -</button>
+  <button id="timeUp">时间 +</button>
+  <button id="atmoBtn">大气：关</button>
+  <button id="orbitBtn" class="active">轨道线：开</button>
+  <button id="asteroidBtn" class="active">小行星带：开</button>
+  <button id="fullscreenBtn">全屏</button>
+  <button id="helpBtn">帮助</button>
+</div>
+<div id="focus">
+  <button data-target="sun" class="active">0 太阳</button>
+  <button data-target="mercury">1 水星</button>
+  <button data-target="venus">2 金星</button>
+  <button data-target="earth">3 地球</button>
+  <button data-target="mars">4 火星</button>
+  <button data-target="jupiter">5 木星</button>
+  <button data-target="saturn">6 土星</button>
+  <button data-target="uranus">7 天王星</button>
+  <button data-target="neptune">8 海王星</button>
+</div>
+<div id="info">
+  <h3 id="infoName">太阳</h3>
+  <div class="kv" id="infoBody">太阳系中心恒星</div>
+</div>
+<div id="helpOverlay">
+  <h2>操作帮助</h2>
+  <div class="help-grid">
+    <span><kbd>鼠标点击</kbd></span><span>聚焦点击的星球/太阳</span>
+    <span><kbd>左键拖拽</kbd></span><span>旋转视角</span>
+    <span><kbd>滚轮</kbd></span><span>拉近 / 拉远</span>
+    <span><kbd>0</kbd>-<kbd>8</kbd></span><span>聚焦太阳 / 八大行星</span>
+    <span><kbd>M</kbd></span><span>切换演示 / 真实模式</span>
+    <span><kbd>[</kbd> <kbd>]</kbd></span><span>降低 / 提高时间倍率</span>
+    <span><kbd>A</kbd></span><span>大气效果开关</span>
+    <span><kbd>O</kbd></span><span>轨道线开关</span>
+    <span><kbd>B</kbd></span><span>小行星带开关</span>
+    <span><kbd>F</kbd></span><span>全屏切换</span>
+    <span><kbd>H</kbd></span><span>打开 / 关闭帮助</span>
+    <span><kbd>R</kbd></span><span>重置当前视角</span>
+    <span><kbd>Space</kbd></span><span>暂停 / 继续</span>
+  </div>
+  <button id="closeHelp">关闭</button>
+</div>
+<div id="loading">正在生成太阳系…</div>
+
+<script src="./three.min.js"></script>
+<script>{{SCRIPTS}}</script>
+</body>
+</html>
