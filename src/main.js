@@ -546,6 +546,7 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
   var timeScale = 1;        // 真实模式下：每秒钟模拟多少天
   var atmoVisible = false;
   var orbitVisible = true;
+  var asteroidVisible = true;
   var helpVisible = false;
   var focusAnim = null;
   var raycaster = new THREE.Raycaster();
@@ -676,6 +677,12 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
     document.getElementById('orbitBtn').textContent = '轨道线：' + (orbitVisible ? '开' : '关');
     document.getElementById('orbitBtn').classList.toggle('active', orbitVisible);
   }
+  function toggleAsteroid() {
+    asteroidVisible = !asteroidVisible;
+    asteroids.visible = asteroidVisible;
+    document.getElementById('asteroidBtn').textContent = '小行星带：' + (asteroidVisible ? '开' : '关');
+    document.getElementById('asteroidBtn').classList.toggle('active', asteroidVisible);
+  }
   function toggleFullscreen() {
     if (document.fullscreenElement) {
       document.exitFullscreen();
@@ -693,6 +700,7 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
   document.getElementById('timeUp').addEventListener('click', function () { changeTimeScale(2); updateTimeButtons(); });
   document.getElementById('atmoBtn').addEventListener('click', toggleAtmo);
   document.getElementById('orbitBtn').addEventListener('click', toggleOrbit);
+  document.getElementById('asteroidBtn').addEventListener('click', toggleAsteroid);
   document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscreen);
   document.getElementById('helpBtn').addEventListener('click', toggleHelp);
   document.getElementById('closeHelp').addEventListener('click', toggleHelp);
@@ -703,6 +711,7 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
     else if (e.code === 'KeyM') { toggleMode(); }
     else if (e.code === 'KeyA') { toggleAtmo(); }
     else if (e.code === 'KeyO') { toggleOrbit(); }
+    else if (e.code === 'KeyB') { toggleAsteroid(); }
     else if (e.code === 'KeyF') { toggleFullscreen(); }
     else if (e.code === 'KeyH') { toggleHelp(); }
     else if (e.code === 'BracketLeft') { changeTimeScale(0.5); updateTimeButtons(); }
@@ -912,16 +921,18 @@ window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/bui
         }
       }
 
-      // 小行星带公转
-      for (var a = 0; a < ASTEROID_COUNT; a++) {
-        var ast = astData[a];
-        ast.a += dt * ast.speed;
-        dummy.position.set(Math.cos(ast.a) * ast.r, ast.y, Math.sin(ast.a) * ast.r);
-        dummy.scale.set(ast.scale, ast.scale, ast.scale);
-        dummy.updateMatrix();
-        asteroids.setMatrixAt(a, dummy.matrix);
+      // 小行星带公转（隐藏时跳过更新）
+      if (asteroidVisible) {
+        for (var a = 0; a < ASTEROID_COUNT; a++) {
+          var ast = astData[a];
+          ast.a += dt * ast.speed;
+          dummy.position.set(Math.cos(ast.a) * ast.r, ast.y, Math.sin(ast.a) * ast.r);
+          dummy.scale.set(ast.scale, ast.scale, ast.scale);
+          dummy.updateMatrix();
+          asteroids.setMatrixAt(a, dummy.matrix);
+        }
+        asteroids.instanceMatrix.needsUpdate = true;
       }
-      asteroids.instanceMatrix.needsUpdate = true;
 
       // 聚焦行星时相机跟随公转（镜头过渡期间不抢镜头）
       if (focusKey !== 'sun' && planets[focusKey] && (!focusAnim || !focusAnim.active)) {
